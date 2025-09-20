@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Beauty Match Kiosk</title>
+    <style>
+      :root {
+        /* Core palette */
+        --bg1:#fff7ed; --bg2:#ffffff; --bg3:#fdf2f8;
+        --ink:#111827; --muted:#4b5563;
+        --card:#ffffffb3; --glass:rgba(255,255,255,0.7); --ring:#ffffff80;
+        --grad-a:#f59e0b; --grad-b:#ec4899;
+        --accent-blue:#06b6d4; --accent-pink:#ec4899; --accent-green:#10b981; --accent-orange:#f59e0b;
+        --maxw: 420px;
+        /* Shadows */
+        --shadow-lg: 0 10px 30px rgba(31,41,55,0.12);
+        --shadow-md: 0 8px 20px rgba(31,41,55,0.08);
+        --shadow-sm: 0 4px 12px rgba(31,41,55,0.06);
+        /* Radii */
+        --r-lg: 20px; --r-md: 16px; --r-sm: 12px; --r-pill: 999px;
+        /* Spacing */
+        --s-1:6px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px;
+        /* Transitions */
+        --t-fast: 140ms; --t-med: 220ms;
+      }
+      *{box-sizing:border-box} html,body{height:100%}
+      body{
+        margin:0; color:var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+        background:linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      }
+      .viewport{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding: var(--s-4); }
+      .phone{
+        width:min(var(--maxw), 100%);
+        height: calc(100vh - var(--s-8));
+        max-height: 900px;
+        display:flex; flex-direction:column;
+        border-radius:24px; overflow:hidden;
+        border:1px solid rgba(0,0,0,0.05);
+        background:linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+        box-shadow: var(--shadow-lg);
+      }
+      header.appbar{
+        display:flex; align-items:center; justify-content:center; gap: var(--s-3);
+        padding: var(--s-4);
+        background: linear-gradient(90deg, #fff8ee 0%, #fff 50%, #fff5fb 100%);
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+      }
+      .logo{ display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+      .logo-badge{ padding:6px 10px; border-radius: var(--r-pill); border:1px solid #e5e7eb; background:#fff; color:#374151; font-size:12px; }
+      .title{ font-weight:300; font-size:18px; letter-spacing:.2px; }
+      .content{ flex:1; overflow:auto; padding: var(--s-4); }
+      .screen{ display:grid; gap: var(--s-4); }
+      .card{
+        background: var(--glass);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--ring);
+        border-radius: var(--r-lg);
+        padding: var(--s-5);
+        box-shadow: var(--shadow-md);
+      }
+      .h1{ font-weight:300; font-size: 36px; line-height:1.1; margin:0 0 var(--s-3); }
+      .p{ color:var(--muted); margin:0; }
+      .center{text-align:center}
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap: var(--s-3); }
+      .row{ display:flex; gap: var(--s-3); }
+      .chip{ display:inline-flex; align-items:center; padding:6px 12px; border-radius: var(--r-pill); border:1px solid #e5e7eb; background:#ffffffcc; color:#374151; font-size:12px; }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center;
+        gap:8px; padding:12px 16px;
+        border-radius: var(--r-sm); border:1px solid rgba(0,0,0,0.06);
+        background:#fff;
+        transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease, background var(--t-med) ease;
+        cursor:pointer; user-select:none;
+        box-shadow: var(--shadow-sm);
+      }
+      .btn:hover{ transform: translateY(-1px) scale(1.01); background:#fff; box-shadow: var(--shadow-md); }
+      .btn:active{ transform: translateY(0) scale(0.99); }
+      .btn:focus-visible{ outline: none; box-shadow: 0 0 0 3px rgba(236,72,153,0.25); }
+      .btn-full{ width:100%; }
+      .btn-grad{
+        color:#fff; border:none;
+        background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+      }
+      .btn-outline{ background: #ffffffd9; }
+      .tile{
+        padding:14px; border-radius: var(--r-md);
+        color:#fff; font-weight:600; text-align:center;
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease;
+      }
+      .tile:hover{ transform: translateY(-2px) scale(1.01); box-shadow: var(--shadow-md); }
+      .tile:active{ transform: scale(0.99); }
+      .tile.blue{ background: linear-gradient(135deg, #0ea5e9, var(--accent-blue)); }
+      .tile.pink{ background: linear-gradient(135deg, #f472b6, var(--accent-pink)); }
+      .tile.green{ background: linear-gradient(135deg, #34d399, var(--accent-green)); }
+      .tile.orange{ background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+      .input{
+        width:100%; background:#ffffffcc; border:1px solid #e5e7eb;
+        border-radius: var(--r-sm); padding:12px 14px;
+        outline:none; transition: border var(--t-fast) ease, box-shadow var(--t-fast) ease;
+      }
+      .input:focus{ border-color:#f9a8d4; box-shadow: 0 0 0 3px rgba(236,72,153,.15); }
+      .progress{ width:100%; height:10px; border-radius: var(--r-pill); background:#e5e7eb; overflow:hidden; }
+      .progress>div{ height:100%; background: linear-gradient(90deg, var(--grad-a), var(--grad-b)); transition: width .2s ease; }
+      .aspect-3-4{ position:relative; width:100%; padding-top:133.333%; border-radius: var(--r-md); overflow:hidden; background:#f3f4f6; }
+      .aspect-video{ position:relative; width:100%; padding-top:56.25%; border-radius: var(--r-md); overflow:hidden; background:#f3f4f6; }
+      .abs{ position:absolute; inset:0; }
+      .scan-beam{ position:absolute; left:0; right:0; top:0; height:80px;
+        background: linear-gradient(to bottom, rgba(236,72,153,0), rgba(236,72,153,.25), rgba(236,72,153,0));
+        animation: beam 2.2s ease-in-out infinite; }
+      @keyframes beam{ 0%{transform:translateY(-100%)} 50%{transform:translateY(0)} 100%{transform:translateY(-100%)} }
+      .round{ border-radius: var(--r-pill); box-shadow: var(--shadow-sm); border:1px solid #e5e7eb; }
+      .grid-sw{ display:grid; grid-template-columns:repeat(1, minmax(0,1fr)); gap: var(--s-3); }
+      @media(min-width:520px){ .grid-sw{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+      .note{ font-size:12px; color:#6b7280; background:#ffffffcc; border:1px solid #e5e7eb; border-radius: var(--r-sm); padding:10px; }
+      /* Fade transitions between screens */
+      .fade-enter{ opacity: 0; transform: translateY(8px); }
+      .fade-enter-active{ opacity: 1; transform: translateY(0); transition: opacity 220ms ease, transform 220ms ease; }
+    </style>
+  </head>
+  <body>
+    <div class="viewport">
+      <div class="phone">
+        <header class="appbar">
+          <span class="logo">
+            <span class="logo-badge">Beauty Match</span>
+            <span class="title">Smart Color Match</span>
+          </span>
+        </header>
+        <div class="content"><div id="root"></div></div>
+      </div>
+    </div>
+
+    <!-- React + ReactDOM (CDN) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel to run JSX directly -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- App -->
+    <script type="text/babel" data-presets="env,react">
+      const { useState, useEffect, useRef, useCallback } = React;
+
+      /* ---------- Data helpers ---------- */
+      const SKIN_TONES = ["#F8E7DA","#F6DFC6","#F4D7B4","#F4CFA6","#F4C2A1","#F0B895","#E8B4A0","#DCA58B","#CF987A","#C2866A","#B5755B","#A9674F","#9C5A44","#8E4B38","#7F3F2F","#6F3327","#5F2A21"];
+      const pick = a => a[Math.floor(Math.random()*a.length)];
+      const db = {
+        k:'beauty_kiosk_foundations_v5',
+        list(){ try{return JSON.parse(localStorage.getItem(this.k)||'[]')}catch{return []} },
+        save(v){ try{localStorage.setItem(this.k, JSON.stringify(v))}catch{} },
+        clear(){ this.save([]) },
+        gen(){
+          const undertones=['warm','cool','neutral'], coverage=['light','medium','full'], finish=['matte','satin','dewy','natural'], skinTypes=['dry','oily','combination','normal','sensitive'];
+          return { shade_name:'Shade '+Math.random().toString(36).slice(2,6).toUpperCase(), hex_color:pick(SKIN_TONES), undertone:pick(undertones), coverage:pick(coverage), finish:pick(finish), skin_type:pick(skinTypes), confidence_score:Math.round(82+Math.random()*16) };
+        }
+      };
+
+      /* ---------- Reusable UI ---------- */
+      const Screen = ({ children, keyId }) => {
+        // simple fade-in on mount
+        const ref = React.useRef(null);
+        useEffect(()=>{
+          const n = ref.current;
+          if (!n) return;
+          n.classList.add('fade-enter');
+          requestAnimationFrame(()=> n.classList.add('fade-enter-active'));
+        }, [keyId]);
+        return <div ref={ref} className="screen">{children}</div>;
+      };
+
+      const H1 = ({ children, center=false }) => <h1 className={"h1"+(center?" center":"")}>{children}</h1>;
+      const P = ({ children }) => <p className="p">{children}</p>;
+      const Chip = ({ children }) => <span className="chip">{children}</span>;
+      const Button = ({ children, kind='solid', full=false, onClick, type }) => {
+        const cls = "btn "+(kind==='grad'?'btn-grad':(kind==='outline'?'btn-outline':''))+(full?' btn-full':'');
+        return <button type={type} className={cls} onClick={onClick}>{children}</button>;
+      };
+      const Progress = ({ value=0 }) => <div className="progress"><div style={{width:value+'%'}} /></div>;
+      const Card = ({ children }) => <div className="card">{children}</div>;
+
+      /* ---------- Screens ---------- */
+      function WelcomeScreen({ onStart }){
+        return (
+          <Screen keyId="welcome">
+            <Card>
+              <div className="center">
+                <Chip>Welcome</Chip>
+                <H1>Find your best match</H1>
+                <P>Quick scan → simple picks → samples at Kiosk 2.</P>
+                <div style={{display:'flex', justifyContent:'center', gap:14, color:'#6b7280', marginTop:'24px'}}>
+                  <div className="round" style={{padding:'10px', background:'#ffffffb3', border:'1px solid #e5e7eb'}}>📷</div>
+                  <div className="round" style={{padding:'10px', background:'#ffffffb3', border:'1px solid #e5e7eb'}}>✨</div>
+                  <div className="round" style={{padding:'10px', background:'#ffffffb3', border:'1px solid #e5e7eb'}}>💖</div>
+                </div>
+                <div style={{marginTop:'24px'}}>
+                  <Button kind="grad" full onClick={onStart}>Start</Button>
+                </div>
+                <P style={{marginTop:'8px'}}>Simple. Inclusive. Friendly.</P>
+              </div>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function FaceScanner({ onBack, onDone }){
+        const v = useRef(null);
+        const [p, setP] = useState(0);
+        useEffect(() => {
+          let stream;
+          (async () => {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+              if (v.current) { v.current.srcObject = stream; await v.current.play(); }
+            } catch(e) {}
+          })();
+          const id = setInterval(() => setP(x=>Math.min(100, x+1.5)), 80);
+          const t = setTimeout(() => onDone(), 4500);
+          return () => { clearInterval(id); clearTimeout(t); if (stream) stream.getTracks().forEach(t=>t.stop()); };
+        }, [onDone]);
+        return (
+          <Screen keyId="scan">
+            <Card>
+              <H1>Face scan</H1>
+              <div className="aspect-3-4" style={{marginTop:'12px'}}>
+                <video className="abs" ref={v} playsInline muted />
+                <div className="scan-beam"></div>
+                <div className="abs" style={{border:'2px solid rgba(209,213,219,0.6)', borderRadius:'16px'}}></div>
+              </div>
+              <div style={{marginTop:'16px'}}>
+                <P>Checking your undertone…</P>
+                <Progress value={p} />
+              </div>
+              <div className="row" style={{marginTop:'20px'}}>
+                <Button kind="outline" onClick={onBack}>Back</Button>
+                <Button kind="grad" onClick={onDone}>Continue</Button>
+              </div>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function EmailCollection({ onBack, onSubmit }){
+        const [email, setEmail] = useState('');
+        const [err, setErr] = useState('');
+        const go = (e) => {
+          e && e.preventDefault();
+          const ok = /.+@.+\..+/.test(email);
+          if (!ok) { setErr('Please enter a valid email.'); return; }
+          onSubmit(email);
+        };
+        return (
+          <Screen keyId="email">
+            <Card>
+              <H1>Enter your email</H1>
+              <form onSubmit={go}>
+                <input className="input" style={{marginTop:'12px'}} type="email" placeholder="you@domain.com" value={email} onChange={e=>{setEmail(e.target.value); setErr('')}} />
+                {err && <div style={{color:'#ef4444', fontSize:'14px', marginTop:'8px'}}>{err}</div>}
+                <P style={{marginTop:'8px'}}>We’ll send your results and use this at Kiosk 2. Privacy protected.</P>
+                <div className="row" style={{marginTop:'20px'}}>
+                  <Button type="button" kind="outline" onClick={onBack}>Back</Button>
+                  <Button type="submit" kind="grad">Continue</Button>
+                </div>
+              </form>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function FoundationCreator({ onComplete }){
+        const [t, setT] = useState(0);
+        const ref = useRef(onComplete);
+        useEffect(()=>{ ref.current = onComplete }, [onComplete]);
+        useEffect(() => {
+          const D = 90000, start = Date.now();
+          const int = setInterval(()=> setT(Date.now()-start), 200);
+          const half = setTimeout(()=> db.save(Array.from({length:5}).map(()=> db.gen())), Math.min(45000, D*0.5));
+          const timer = setTimeout(()=> ref.current && ref.current(), D);
+          return () => { clearInterval(int); clearTimeout(half); clearTimeout(timer); };
+        }, []);
+        const pct = Math.min(100, Math.round((t/90000)*100));
+        const steps = ["Looking at undertones…","Measuring depth…","Balancing color…","Choosing coverage and finish…","Mixing shades…"];
+        const msg = steps[Math.min(steps.length-1, Math.floor((pct/100)*steps.length))];
+        return (
+          <div style={{position:'sticky', bottom:0, left:0, right:0}}>
+            <div className="card" style="margin-top:12px">
+              <div style={{display:'flex', justifyContent:'space-between', fontSize:'12px', color:'#374151', marginBottom:'8px'}}>
+                <span>Creating your foundation shades</span><span>{pct}%</span>
+              </div>
+              <Progress value={pct} />
+              <div className="p" style="margin-top:8px">{msg}</div>
+            </div>
+          </div>
+        );
+      }
+
+      function PersonalInfoForm({ onBack }){
+        const [f, setF] = useState({skin_type:'',preferred_coverage:'',preferred_finish:'',skin_concerns:'',current_foundation_brand:'',foundation_shade_match_issues:''});
+        const u=(k,v)=> setF(s=>({...s,[k]:v}));
+        return (
+          <Screen keyId="form">
+            <Card>
+              <H1>Your info</H1>
+              <div style={{display:'grid', gap:'12px', marginTop:'12px'}}>
+                <input className="input" placeholder="Skin type (dry/oily/combination/normal/sensitive)" value={f.skin_type} onChange={e=>u('skin_type',e.target.value)} />
+                <input className="input" placeholder="Preferred coverage (light/medium/full)" value={f.preferred_coverage} onChange={e=>u('preferred_coverage',e.target.value)} />
+                <input className="input" placeholder="Preferred finish (matte/satin/dewy/natural)" value={f.preferred_finish} onChange={e=>u('preferred_finish',e.target.value)} />
+                <input className="input" placeholder="Skin concerns (acne, redness, etc.)" value={f.skin_concerns} onChange={e=>u('skin_concerns',e.target.value)} />
+                <input className="input" placeholder="Current foundation brand" value={f.current_foundation_brand} onChange={e=>u('current_foundation_brand',e.target.value)} />
+                <input className="input" placeholder="Shade match issues you've had" value={f.foundation_shade_match_issues} onChange={e=>u('foundation_shade_match_issues',e.target.value)} />
+              </div>
+              <div className="row" style={{marginTop:'20px'}}>
+                <Button kind="outline" onClick={onBack}>Back to menu</Button>
+                <Button kind="grad" onClick={onBack}>Save</Button>
+              </div>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function VideoPlayer({ onBack }){
+        const r=useRef(null);
+        useEffect(()=>{ r.current && r.current.play().catch(()=>{}); },[]);
+        return (
+          <Screen keyId="video">
+            <Card>
+              <H1>Video (90s)</H1>
+              <div className="aspect-video" style={{marginTop:'12px'}}>
+                <video className="abs" ref={r} loop muted controls>
+                  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div style={{marginTop:'16px'}}>
+                <Button kind="grad" full onClick={onBack}>Back to menu</Button>
+              </div>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function RobotInfo({ onBack }){
+        const Step = ({label}) => (
+          <div className="row" style={{alignItems:'center'}}>
+            <div className="round" style={{width:40,height:40,display:'grid',placeItems:'center',background:'#f3f4f6'}}>
+              <div style={{width:18,height:18,borderRadius:'50%',background:'#d1d5db'}}></div>
+            </div>
+            <span>{label}</span>
+          </div>
+        );
+        return (
+          <Screen keyId="robot">
+            <Card>
+              <H1>What happens at Kiosk 2?</H1>
+              <div className="row" style={{alignItems:'center', marginTop:'12px'}}>
+                <div className="round" style={{padding:'10px', background:'#ffffffb3', border:'1px solid #e5e7eb'}}>🤖</div>
+                <P>How we make your samples.</P>
+              </div>
+              <div style={{display:'grid', gap:'12px', marginTop:'12px'}}>
+                <Step label="Robot places an empty vial" />
+                <Step label="Adds base and pigments" />
+                <Step label="Mixes the blend" />
+                <Step label="Seals and labels it" />
+              </div>
+              <Button kind="grad" full style={{marginTop:'16px'}} onClick={onBack}>Back to menu</Button>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function MakeupGame({ onBack, onDiscount }){
+        const c=useRef(null), [score,setScore]=useState(0), [run,setRun]=useState(true);
+        const basket=useRef({x:140,y:380,w:50,h:18}), items=useRef([]), loop=useRef(null);
+        useEffect(()=>{
+          const W=320,H=420, ctx=c.current.getContext('2d');
+          const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+          function spawn(){ items.current.push({x:rand(10,W-10),y:-10,vy:rand(2,4),r:7})}
+          function draw(){ ctx.clearRect(0,0,W,H); ctx.fillStyle='rgba(0,0,0,0.04)'; ctx.fillRect(0,0,W,H);
+            ctx.fillStyle='rgba(31,41,55,0.9)'; ctx.fillRect(basket.current.x,basket.current.y,basket.current.w,basket.current.h);
+            ctx.fillStyle='rgba(236,72,153,0.75)'; items.current.forEach(it=>{ it.y+=it.vy; ctx.beginPath(); ctx.arc(it.x,it.y,it.r,0,Math.PI*2); ctx.fill();
+              if(it.y+it.r>=basket.current.y && it.x>=basket.current.x && it.x<=basket.current.x+basket.current.w){ it.y=H+100; setScore(s=>s+1); } });
+            items.current=items.current.filter(it=>it.y<H+20);
+          }
+          function tick(){ if(!run) return; if(Math.random()<0.06) spawn(); draw(); loop.current=requestAnimationFrame(tick); }
+          tick(); return ()=> cancelAnimationFrame(loop.current);
+        },[run]);
+        useEffect(()=>{
+          const onMove=(e)=>{ const r=c.current.getBoundingClientRect(); const x=(e.clientX||(e.touches?.[0]?.clientX??0))-r.left;
+            const W=320; basket.current.x=Math.max(0,Math.min(W-basket.current.w,x-basket.current.w/2)); };
+          window.addEventListener('mousemove',onMove); window.addEventListener('touchmove',onMove,{passive:true});
+          return ()=>{ window.removeEventListener('mousemove',onMove); window.removeEventListener('touchmove',onMove); };
+        },[]);
+        useEffect(()=>{ const d=Math.min(15,Math.floor(score/3)*3); onDiscount && onDiscount(d); },[score,onDiscount]);
+        return (
+          <Screen keyId="game">
+            <Card>
+              <H1>Play the game</H1>
+              <div className="row" style={{justifyContent:'space-between'}}>
+                <span className="p">Score: {score}</span>
+                <span className="p">Discount up to 15%</span>
+              </div>
+              <div className="round" style={{overflow:'hidden',border:'1px solid #e5e7eb', marginTop:'12px'}}>
+                <canvas ref={c} width="320" height="420" style={{width:'100%', touchAction:'none'}}></canvas>
+              </div>
+              <div className="row" style={{marginTop:'16px'}}>
+                <Button kind="outline" onClick={()=>setRun(r=>!r)}>{run?'Pause':'Resume'}</Button>
+                <Button kind="grad" onClick={onBack}>Back to menu</Button>
+              </div>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function FoundationResults({ discount=0, onNew }){
+        const items = db.list();
+        const Swatch = ({f}) => (
+          <div className="card">
+            <div className="round" style={{width:80,height:80,margin:'0 auto',background:f.hex_color}}></div>
+            <div className="center" style={{marginTop:'12px'}}>
+              <div style={{fontSize:14, fontWeight:600}}>{f.shade_name}</div>
+              <div className="p" style={{fontSize:'12px'}}>{f.undertone} • {f.coverage} • {f.finish}</div>
+              <div className="p" style={{fontSize:'12px'}}>Skin: {f.skin_type} • Confidence: {f.confidence_score}%</div>
+            </div>
+          </div>
+        );
+        return (
+          <Screen keyId="results">
+            <Card>
+              <H1>Your matches</H1>
+              <P>Here are 5 shades picked for you. Go to <b>Kiosk 2</b> to get samples.</P>
+              {discount>0 && <div className="card" style={{marginTop:'12px', fontSize:'14px'}}>🎉 You earned a <b>{discount}%</b> discount in the game!</div>}
+              <div className="grid-sw" style={{marginTop:'12px'}}>
+                {items.map((f,i)=> <Swatch key={i} f={f} />)}
+              </div>
+              <div className="note" style={{marginTop:'12px'}}>We emailed your results. Show the email at Kiosk 2.</div>
+              <Button kind="grad" full style={{marginTop:'16px'}} onClick={onNew}>New session</Button>
+            </Card>
+          </Screen>
+        );
+      }
+
+      function ChoiceScreen({ onDoneAnalysis, onExit, onDiscount }){
+        const [v,setV]=useState('menu');
+        const done = useCallback(()=> onDoneAnalysis(), [onDoneAnalysis]);
+        return (
+          <Screen keyId="choices">
+            <FoundationCreator onComplete={done} />
+            {v==='menu' && (
+              <Card>
+                <H1>While you wait (~90s)…</H1>
+                <div className="grid2" style={{marginTop:'12px'}}>
+                  <button className="tile blue"   onClick={()=>setV('form')}>📋 Your Info</button>
+                  <button className="tile pink"   onClick={()=>setV('video')}>▶️ Watch Video</button>
+                  <button className="tile green"  onClick={()=>setV('robot')}>🤖 About Kiosk 2</button>
+                  <button className="tile orange" onClick={()=>setV('game')}>🎮 Play Game</button>
+                </div>
+                <Button kind="outline" full style={{marginTop:'16px'}} onClick={onExit}>Exit</Button>
+              </Card>
+            )}
+            {v==='form'  && <PersonalInfoForm onBack={()=>setV('menu')} />}
+            {v==='video' && <VideoPlayer onBack={()=>setV('menu')} />}
+            {v==='robot' && <RobotInfo onBack={()=>setV('menu')} />}
+            {v==='game'  && <MakeupGame onBack={()=>setV('menu')} onDiscount={onDiscount} />}
+          </Screen>
+        );
+      }
+
+      /* ---------- App Shell ---------- */
+      function App(){
+        const [step, setStep] = useState('welcome');
+        const [discount, setDiscount] = useState(0);
+        useEffect(()=>{ db.clear(); },[]);
+        const startNew = () => { setDiscount(0); db.clear(); setStep('welcome'); };
+        return (
+          <div style={{display:'grid', gap:'12px'}}>
+            {step==='welcome' && <WelcomeScreen onStart={()=>setStep('scan')} />}
+            {step==='scan'    && <FaceScanner onBack={()=>setStep('welcome')} onDone={()=>setStep('email')} />}
+            {step==='email'   && <EmailCollection onBack={()=>setStep('scan')} onSubmit={()=>setStep('choices')} />}
+            {step==='choices' && <ChoiceScreen onDoneAnalysis={()=>setStep('results')} onExit={()=>setStep('welcome')} onDiscount={setDiscount} />}
+            {step==='results' && <FoundationResults discount={discount} onNew={startNew} />}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
